@@ -8,6 +8,7 @@ export default class Game extends Phaser.Scene {
   init(data) {
     this.score = data.score || 0;
     this.currentMap = data.map || "map";
+    this.levelStars = 0;
   }
 
   preload() {
@@ -20,8 +21,8 @@ export default class Game extends Phaser.Scene {
     this.load.image("door", "public/assets/door.png");
 
     this.load.spritesheet("dude", "./public/assets/dude.png", {
-      frameWidth: 32,
-      frameHeight: 48,
+      frameWidth: 17,
+      frameHeight: 23,
     });
   }
 
@@ -56,6 +57,8 @@ export default class Game extends Phaser.Scene {
 
     this.enemies = this.physics.add.group();
     this.physics.add.collider(this.enemies,platformLayer);
+
+    this.canShowDoorMessage = true;
 
     this.anims.create({
       key: "left",
@@ -157,6 +160,19 @@ export default class Game extends Phaser.Scene {
       fill: "#000",
     });
 
+    this.messageText = this.add.text(
+      240,
+      20,
+      "",
+      {
+      fontSize: "24px",
+      fill: "#000000",
+      }
+    );
+
+// Para que siga visible aunque la cámara se mueva
+this.messageText.setScrollFactor(0);
+
     this.physics.add.overlap(
       this.player,
       this.door,
@@ -216,14 +232,32 @@ export default class Game extends Phaser.Scene {
 
     this.score += 10;
 
+    this.levelStars++;
+
     this.scoreText.setText(`Score: ${this.score}`);
   }
 
   reachDoor() {
 
-    if (this.score < 50) {
+    if (this.levelStars < 5) {
 
-      alert("Necesitas juntar las 5 estrellas");
+      if (!this.canShowDoorMessage) {
+        return;
+      }
+
+      this.canShowDoorMessage = false;
+
+      this.messageText.setText(
+        "Necesitas juntar las 5 estrellas"
+      );
+
+      this.time.delayedCall(2000, () => {
+
+        this.messageText.setText("");
+        this.canShowDoorMessage = true;
+
+      });
+
       return;
     }
 
@@ -243,7 +277,11 @@ export default class Game extends Phaser.Scene {
 
     } else {
 
-      alert("¡Ganaste el juego!");
+      this.messageText.setText(
+        "¡Ganaste el juego!"
+      );
+
+      this.physics.pause();
     }
   }
 
